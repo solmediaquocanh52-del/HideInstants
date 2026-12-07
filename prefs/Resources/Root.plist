@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>items</key>
+	<array>
+		<dict>
+			<key>cell</key>
+			<string>PSGroupCell</string>
+			<key>label</key>
+			<string>ẨN INSTANTS</string>
+			<key>footerText</key>
+			<string>Ẩn chồng ảnh Instants nổi ở góc phải màn hình danh sách chat Messenger — tính năng Meta mới đẩy sang Messenger và không cho tắt trong app. Tweak chỉ ẩn phần hiển thị, không đụng dữ liệu chat. Đổi công tắc là ăn ngay trong Messenger đang mở, không cần respring.</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSSwitchCell</string>
+			<key>default</key>
+			<true/>
+			<key>defaults</key>
+			<string>com.anhdang.hideinstants</string>
+			<key>key</key>
+			<string>enabled</string>
+			<key>label</key>
+			<string>Bật HideInstants</string>
+			<key>PostNotification</key>
+			<string>com.anhdang.hideinstants/prefsChanged</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSSwitchCell</string>
+			<key>default</key>
+			<false/>
+			<key>defaults</key>
+			<string>com.anhdang.hideinstants</string>
+			<key>key</key>
+			<string>aggressiveMode</string>
+			<key>label</key>
+			<string>Chế độ mạnh (ẩn cả ứng viên)</string>
+			<key>PostNotification</key>
+			<string>com.anhdang.hideinstants/prefsChanged</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSGroupCell</string>
+			<key>footerText</key>
+			<string>Chế độ mạnh chỉ bật khi bản thường chưa ẩn hết: nó ẩn luôn các view nhỏ có ảnh ở góc phải dưới mới chỉ "gần đúng" là Instants. Bật lên mà mất nhầm nút nào trong Messenger thì tắt đi và gửi nhật ký cho em.</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSGroupCell</string>
+			<key>label</key>
+			<string>NHẬT KÝ</string>
+			<key>footerText</key>
+			<string>Nhật ký ghi tên class thật của view bị ẩn — gửi cho em sau lần test đầu để em chốt cứng, các bản sau hết phải dò. Xoá nhật ký an toàn, không ảnh hưởng cài đặt.</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSSwitchCell</string>
+			<key>default</key>
+			<true/>
+			<key>defaults</key>
+			<string>com.anhdang.hideinstants</string>
+			<key>key</key>
+			<string>debugLog</string>
+			<key>label</key>
+			<string>Ghi nhật ký gỡ lỗi</string>
+			<key>PostNotification</key>
+			<string>com.anhdang.hideinstants/prefsChanged</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSButtonCell</string>
+			<key>label</key>
+			<string>Xem nhật ký</string>
+			<key>action</key>
+			<string>viewLogTapped:</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSButtonCell</string>
+			<key>label</key>
+			<string>Chia sẻ nhật ký</string>
+			<key>action</key>
+			<string>shareLogTapped:</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSButtonCell</string>
+			<key>label</key>
+			<string>Xoá nhật ký</string>
+			<key>action</key>
+			<string>clearLogTapped:</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSGroupCell</string>
+			<key>footerText</key>
+			<string>HideInstants 1.0.0 — com.anhdang.hideinstants — chỉ chạy trong Messenger (com.facebook.Messenger).</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSButtonCell</string>
+			<key>label</key>
+			<string>Respring</string>
+			<key>action</key>
+			<string>respringTapped:</string>
+		</dict>
+	</array>
+	<key>title</key>
+	<string>HideInstants</string>
+</dict>
+</plist>

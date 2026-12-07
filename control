@@ -1,0 +1,9 @@
+Package: com.anhdang.hideinstants
+Name: HideInstants
+Version: 1.0.0
+Architecture: iphoneos-arm
+Description: Ẩn chồng ảnh Instants nổi ở góc phải màn hình danh sách chat Messenger (tính năng Meta mới đẩy sang Messenger, không tắt được trong app). Chỉ ẩn view hiển thị, không đụng dữ liệu chat. Có công tắc bật/tắt, chế độ mạnh và nhật ký gỡ lỗi trong Cài đặt.
+Maintainer: Anh Dang
+Author: Anh Dang
+Section: Tweaks
+Depends: mobilesubstrate (>= 0.9.5000)
