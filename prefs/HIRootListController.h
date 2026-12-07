@@ -1,4 +1,4 @@
-// HIRootListController.h — HideInstants 1.0.0
+// HIRootListController.h — HideInstants 1.0.1
 #import <UIKit/UIKit.h>
 #import <Preferences/PSListController.h>
 #import <Preferences/PSSpecifier.h>

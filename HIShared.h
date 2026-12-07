@@ -1,11 +1,11 @@
-// HIShared.h — HideInstants 1.0.0 (com.anhdang.hideinstants)
+// HIShared.h — HideInstants 1.0.1 (com.anhdang.hideinstants)
 // Khai bao dung chung giua tweak (Messenger) va prefs bundle (Cai dat).
 #import <Foundation/Foundation.h>
 #import <CoreFoundation/CoreFoundation.h>
 
 NS_ASSUME_NONNULL_BEGIN
 
-#define HI_VERSION @"1.0.0"
+#define HI_VERSION @"1.0.1"
 #define HI_PREFS_DOMAIN @"com.anhdang.hideinstants"
 #define HI_PREFS_CHANGED_NOTIFICATION CFSTR("com.anhdang.hideinstants/prefsChanged")
 

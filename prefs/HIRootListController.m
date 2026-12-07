@@ -1,4 +1,4 @@
-// HIRootListController.m — HideInstants 1.0.0
+// HIRootListController.m — HideInstants 1.0.1
 // Trang Cai dat cua HideInstants: cong tac + xem/xoa/xuat nhat ky + respring.
 // Trang log la UIViewController thuan nen mo bang PSButtonCell + action
 // day tay qua navigationController (bai hoc DailyWallpaperPro so 53:

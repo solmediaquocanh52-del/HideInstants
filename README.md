@@ -1,10 +1,14 @@
-# HideInstants 1.0.0
+# HideInstants 1.0.1
 
 Tweak ẩn chồng ảnh **Instants** nổi ở góc phải màn hình danh sách chat Messenger — tính năng Meta mới đẩy sang Messenger (11–12/2026), trong app không tắt được.
 
 - Package: `com.anhdang.hideinstants`
 - Chỉ chạy trong Messenger (`com.facebook.Messenger`, đã kiểm chứng qua Apple iTunes Lookup API ngày 2026-12-07, bản Messenger 589.0.0)
 - Chỉ ẩn view hiển thị, không đụng dữ liệu chat, không chặn mạng
+
+## Cách hoạt động (bản 1.0.1 — hook đúng class)
+
+Log máy thật của 1.0.0 (2026-12-07) đã bắt được tên class thật: `MSGQuicksnapCornerPeek.MSGQuicksnapCornerPeekView`. Bản 1.0.1 hook thẳng vào class đó bằng runtime (chặn `setHidden:` khi Messenger định hiện nó + ẩn ngay ở `didMoveToWindow`) nên chồng ảnh bị ẩn ngay từ lúc sinh ra, hết delay 1–2 giây của vòng quét. Vòng quét 3 tầng bên dưới giữ lại làm dự phòng, thêm 2 lớp bảo vệ rút từ log 1.0.0: không ẩn `UIControl` / view nằm trong `UIControl` (nút 46×46 bị chế độ mạnh 1.0.0 ẩn nhầm), và ứng viên phải nằm gọn trong màn hình theo chiều dọc.
 
 ## Cách hoạt động (bản 1.0.0 — vừa ẩn vừa soi)
 
@@ -27,8 +31,9 @@ Cài đặt → HideInstants:
 
 ## Build
 
-Đẩy trọn cây lên GitHub (commit mới), file workflow `build-hideinstants-1.0.0.yml` đính kèm riêng phải nằm ở `.github/workflows/build.yml`. Workflow build 3 bản rootful / rootless / roothide trên `macos-latest`, có cài `ldid` trước khi build.
+Repo GitHub do Muse tự vận hành: `solmediaquocanh52-del/HideInstants` (đẩy cây, build Actions, mổ .deb rồi giao file cài). Workflow build 3 bản rootful / rootless / roothide trên `macos-latest`, có cài `ldid` trước khi build; file workflow rời của bản này là `build-hideinstants-1.0.1.yml`.
 
 ## Trạng thái
 
-1.0.0: đã rà tĩnh toàn cây (API deprecated, nullability, thứ tự khai báo, khoá prefs khớp Root.plist, entry PreferenceLoader 2 lớp). **Chưa build thật, chưa test máy thật** — chờ anh Quoc cài bản rootless, mở Messenger và gửi nhật ký.
+1.0.0: build xanh 3 bản (run 47791583907), .deb rootless đã mổ kiểm chứng và giao 2026-12-07. Log máy thật cùng ngày: ẩn đúng class Quicksnap ở mọi phiên nhưng delay 1–2 giây; chế độ mạnh có ẩn nhầm 1 nút UIControl.
+1.0.1: hook đúng class + 2 lớp bảo vệ như trên; chờ build + test máy thật (mở Messenger xem còn ló không; log phải có dòng "da hook class").

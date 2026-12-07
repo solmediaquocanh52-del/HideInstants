@@ -96,7 +96,7 @@
 			<key>cell</key>
 			<string>PSGroupCell</string>
 			<key>footerText</key>
-			<string>HideInstants 1.0.0 — com.anhdang.hideinstants — chỉ chạy trong Messenger (com.facebook.Messenger).</string>
+			<string>HideInstants 1.0.1 — com.anhdang.hideinstants — chỉ chạy trong Messenger (com.facebook.Messenger).</string>
 		</dict>
 		<dict>
 			<key>cell</key>

@@ -1,4 +1,4 @@
-// HIShared.m — HideInstants 1.0.0 (com.anhdang.hideinstants)
+// HIShared.m — HideInstants 1.0.1 (com.anhdang.hideinstants)
 #import "HIShared.h"
 #import <dispatch/dispatch.h>
 

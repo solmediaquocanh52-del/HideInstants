@@ -1,19 +1,23 @@
-// Tweak.x — HideInstants 1.0.0 (com.anhdang.hideinstants)
+// Tweak.x — HideInstants 1.0.1 (com.anhdang.hideinstants)
 // An chong anh Instants noi o goc phai man hinh danh sach chat Messenger.
 //
-// Ban 1.0.0 la ban "vua an vua soi": chua biet ten class that cua chong anh
-// (tinh nang Meta moi day sang Messenger 11/2026) nen tweak quet cay view
-// theo 3 tang bang chung:
-//   Tang A (manh nhat): ten class / nhan tro cap chua "instant" -> an.
-//   Tang B (hinh hoc): view nho o nua duoi, mep phai bi cat khoi man hinh
-//     hoac sat mep phai, ben trong co anh -> dung bong dang cai tab lo ra
-//     trong anh chup cua nguoi dung -> an.
-//   Tang C (ung vien): khop gan dung nhung chua chac -> chi ghi log ten
-//     class (1 lan/lop); bat "Che do manh" trong Cai dat thi an luon.
-// Moi lan an deu ghi log ten class that -> ban sau chot cung theo class,
-// het phai mo. Tweak chi an view hien thi, khong dung du lieu chat.
+// 1.0.1: log may that 1.0.0 (2026-12-07 17:03-17:05) da bat duoc ten class
+// that cua chong anh: MSGQuicksnapCornerPeek.MSGQuicksnapCornerPeekView
+// (Swift, khung 120x120 o x=347, chi lo ~43pt). Ban nay HOOK thang vao
+// class do bang runtime (setHidden: + didMoveToWindow) nen an ngay tu luc
+// view sinh ra — het delay 1-2 giay cua vong quet nhu anh phan anh.
+// Vong quet 3 tang cua 1.0.0 giu lai lam du phong, kem 2 lop bao ve moi
+// rut tu log 1.0.0: (a) khong an view la UIControl hoac nam trong UIControl
+// (cai nut UIButton 46x46 o mep phai ma che do manh 1.0.0 an nham);
+// (b) ung vien phai nam gon trong man hinh theo chieu doc (1.0.0 tung ghi
+// ung vien o ngoai man hinh phia duoi, y=873/1289).
+// 1.0.0 la ban "vua an vua soi": quet cay view theo 3 tang bang chung —
+// A: ten class/nhan chua "instant"; B: hinh hoc mep phai bi cat + co anh;
+// C: ung vien gan dung, chi log (hoac an khi bat che do manh).
+// Tweak chi an view hien thi, khong dung du lieu chat.
 #import <UIKit/UIKit.h>
 #import <CoreFoundation/CoreFoundation.h>
+#import <objc/runtime.h>
 #import "HIShared.h"
 
 static BOOL gEnabled = YES;
@@ -28,6 +32,7 @@ static NSHashTable<UIView *> *gHiddenViews = nil;
 
 static void HIRefreshPrefs(void);
 static void HIScanAll(void);
+static void HIInstallPeekHookIfNeeded(void);
 
 #pragma mark - Tien ich
 
@@ -42,6 +47,140 @@ static void HIRefreshPrefs(void) {
     gEnabled = HIPrefBool(HI_KEY_ENABLED, YES);
     gDebugLog = HIPrefBool(HI_KEY_DEBUG_LOG, YES);
     gAggressive = HIPrefBool(HI_KEY_AGGRESSIVE, NO);
+}
+
+#pragma mark - Hook thang class Quicksnap (1.0.1)
+
+static BOOL gHookDidMoveInstalled = NO;
+static BOOL gHookSetHiddenInstalled = NO;
+static BOOL gHookInstallLogged = NO;
+static BOOL gHookNotFoundLogged = NO;
+static long gHookInstallTries = 0;
+static BOOL gHookFirstSetHiddenLogged = NO;
+static BOOL gHookFirstBlockLogged = NO;
+static void (*gOrigPeekDidMoveToWindow)(id, SEL) = NULL;
+static void (*gOrigPeekSetHidden)(id, SEL, BOOL) = NULL;
+
+static void HIRegisterHookHiddenView(UIView *view) {
+    if (!view) return;
+    HIEnsureGlobals();
+    if (![gHiddenViews containsObject:view]) {
+        [gHiddenViews addObject:view];
+        gHideTotal++;
+    }
+    NSString *cls = NSStringFromClass([view class]);
+    if (gDebugLog && ![gLoggedHideClasses containsObject:cls]) {
+        [gLoggedHideClasses addObject:cls];
+        HILog(@"HideInstants %@: DA AN (hook-class) class=%@ khung=%@",
+              HI_VERSION, cls, NSStringFromCGRect(view.frame));
+    }
+}
+
+static void HI_Peek_setHidden(id self, SEL _cmd, BOOL hidden) {
+    if (!gHookFirstSetHiddenLogged) {
+        gHookFirstSetHiddenLogged = YES;
+        if (gDebugLog) {
+            HILog(@"HideInstants %@: hook setHidden chay lan dau (enabled=%d)",
+                  HI_VERSION, gEnabled);
+        }
+    }
+    BOOL effective = hidden;
+    if (gEnabled && !hidden) {
+        // Messenger dinh HIEN chong anh len -> chan, giu an luon
+        effective = YES;
+        if (!gHookFirstBlockLogged) {
+            gHookFirstBlockLogged = YES;
+            if (gDebugLog) {
+                HILog(@"HideInstants %@: hook da chan 1 lan Messenger dinh hien Quicksnap",
+                      HI_VERSION);
+            }
+        }
+    }
+    if (gOrigPeekSetHidden) {
+        gOrigPeekSetHidden(self, _cmd, effective);
+    }
+    if (effective && gEnabled && [self isKindOfClass:[UIView class]]) {
+        HIRegisterHookHiddenView((UIView *)self);
+    }
+}
+
+static void HI_Peek_didMoveToWindow(id self, SEL _cmd) {
+    if (gOrigPeekDidMoveToWindow) {
+        gOrigPeekDidMoveToWindow(self, _cmd);
+    }
+    if (!gEnabled) return;
+    if (![self isKindOfClass:[UIView class]]) return;
+    UIView *view = (UIView *)self;
+    if (view.window == nil) return;
+    if (gOrigPeekSetHidden) {
+        gOrigPeekSetHidden(self, @selector(setHidden:), YES);
+    } else {
+        view.hidden = YES;
+    }
+    HIRegisterHookHiddenView(view);
+}
+
+// Gan IMP moi vao DUNG class dich (khong dung method_setImplementation
+// tren method thua ke tu UIView — se sua ca UIView toan app). Neu class
+// chua co method rieng thi class_addMethod tao ban ghi de tai class,
+// IMP goc (cua lop cha) van goi lai duoc binh thuong.
+static BOOL HISwizzleOwnMethod(Class cls, SEL sel, IMP newIMP, IMP *outOrig) {
+    Method method = class_getInstanceMethod(cls, sel);
+    if (!method) return NO;
+    IMP orig = method_getImplementation(method);
+    if (orig == newIMP) {
+        *outOrig = NULL; // da gan roi, IMP goc da luu tu lan truoc
+        return YES;
+    }
+    if (class_addMethod(cls, sel, newIMP, method_getTypeEncoding(method))) {
+        *outOrig = orig;
+        return YES;
+    }
+    // Class da co method rieng: thay IMP cua chinh method do
+    method_setImplementation(method, newIMP);
+    *outOrig = orig;
+    return YES;
+}
+
+static void HIInstallPeekHookIfNeeded(void) {
+    if (gHookDidMoveInstalled && gHookSetHiddenInstalled) return;
+    HIEnsureGlobals();
+    Class cls = objc_getClass("MSGQuicksnapCornerPeek.MSGQuicksnapCornerPeekView");
+    if (!cls) cls = objc_getClass("MSGQuicksnapCornerPeekView");
+    if (!cls) {
+        gHookInstallTries++;
+        if (!gHookNotFoundLogged && gHookInstallTries >= 30) {
+            gHookNotFoundLogged = YES;
+            if (gDebugLog) {
+                HILog(@"HideInstants %@: chua thay class Quicksnap sau %ld lan thu — vong quet van la duong an chinh",
+                      HI_VERSION, gHookInstallTries);
+            }
+        }
+        return;
+    }
+    if (![cls isSubclassOfClass:[UIView class]]) return;
+
+    if (!gHookSetHiddenInstalled) {
+        IMP orig = NULL;
+        if (HISwizzleOwnMethod(cls, @selector(setHidden:),
+                               (IMP)HI_Peek_setHidden, &orig)) {
+            if (orig) gOrigPeekSetHidden = (void (*)(id, SEL, BOOL))orig;
+            gHookSetHiddenInstalled = YES;
+        }
+    }
+    if (!gHookDidMoveInstalled) {
+        IMP orig = NULL;
+        if (HISwizzleOwnMethod(cls, @selector(didMoveToWindow),
+                               (IMP)HI_Peek_didMoveToWindow, &orig)) {
+            if (orig) gOrigPeekDidMoveToWindow = (void (*)(id, SEL))orig;
+            gHookDidMoveInstalled = YES;
+        }
+    }
+    if (!gHookInstallLogged && gHookSetHiddenInstalled && gHookDidMoveInstalled) {
+        gHookInstallLogged = YES;
+        HILog(@"HideInstants %@: da hook class %@ (setHidden + didMoveToWindow)",
+              HI_VERSION, NSStringFromClass(cls));
+    }
 }
 
 // Lay danh sach cua so khong dung property windows da deprecated cua
@@ -203,6 +342,22 @@ static BOOL HIEvaluateView(UIView *view, UIWindow *window, CGRect windowBounds) 
         return NO;
     }
     if (HIClassExcluded(lowerCls)) return NO;
+    // Bao ve moi (1.0.1, rut tu log 1.0.0): khong an UIControl va khong an
+    // view nam trong UIControl — cai nut UIButton 46x46 o mep phai (cua
+    // tweak khac / cua Messenger) bi che do manh 1.0.0 an nham dung mau nay.
+    if ([view isKindOfClass:[UIControl class]]) return NO;
+    {
+        UIView *ancestor = view.superview;
+        for (int i = 0; i < 3 && ancestor != nil; i++) {
+            if ([ancestor isKindOfClass:[UIControl class]]) return NO;
+            ancestor = ancestor.superview;
+        }
+    }
+    // Bao ve moi (1.0.1): view phai nam gon trong man hinh theo chieu doc —
+    // log 1.0.0 co ung vien o y=873/1289 (ngoai man hinh, trong vung cuon).
+    if (CGRectGetMinY(frame) < -2.0 || CGRectGetMaxY(frame) > winH + 2.0) {
+        return NO;
+    }
 
     BOOL lowerOK = (cy >= winH * 0.45);
     BOOL clipped = (right > winW + 3.0);
@@ -257,6 +412,7 @@ static void HIScanWindow(UIWindow *window) {
 
 static void HIScanAll(void) {
     HIRefreshPrefs();
+    HIInstallPeekHookIfNeeded();
     if (!gEnabled) {
         HIRestoreHiddenViews();
         if (!gFirstScanLogged) {
